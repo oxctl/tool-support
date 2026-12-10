@@ -23,7 +23,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.ClientAuthorizationRequiredException;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.endpoint.DefaultClientCredentialsTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.RestClientClientCredentialsTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2ClientCredentialsGrantRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -76,7 +76,7 @@ public final class OAuth2AccessTokenArgumentResolver implements HandlerMethodArg
     private final RefreshOAuth2AuthorizedClient authorizedClientRepository;
     private PrincipalClientIdResolver principalClientIdResolver;
     private OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest>
-            clientCredentialsTokenResponseClient = new DefaultClientCredentialsTokenResponseClient();
+            clientCredentialsTokenResponseClient = new RestClientClientCredentialsTokenResponseClient();
 
     /**
      * Constructs an {@code OAuth2AuthorizedClientArgumentResolver} using the provided parameters.

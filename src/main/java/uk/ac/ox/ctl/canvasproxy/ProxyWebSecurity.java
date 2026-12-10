@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.ObjectPostProcessor;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -53,7 +53,7 @@ public class ProxyWebSecurity {
         http.setSharedObject(ClientRegistrationRepository.class, clientRegistrationRepository);
         OAuth2ClientConfigurer<HttpSecurity> configurer = new OAuth2ClientConfigurer<>();
         configurer.authorizationCodeGrant().accessTokenResponseClient(accessTokenResponseClient);
-        http.apply(configurer);
+        http.with(configurer, withDefaults());
         http.securityMatcher("/api/**")
                 .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(withDefaults())

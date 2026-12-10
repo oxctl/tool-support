@@ -2,7 +2,7 @@ package uk.ac.ox.ctl;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration;
+import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import uk.ac.ox.ctl.ltiauth.LtiSettings;
 import uk.ac.ox.ctl.ltiauth.controller.AllowedRoles;

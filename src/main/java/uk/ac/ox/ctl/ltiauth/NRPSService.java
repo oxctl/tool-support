@@ -66,12 +66,27 @@ public class NRPSService {
      * Simple method that fails if it's not a 2xx code response.
      */
     private static ClientResponse throwNonSuccess(ClientResponse clientResponse) {
-        // exchange() doesn't check for good/bad responses
         if (!clientResponse.statusCode().is2xxSuccessful()) {
             // TODO We should have  better error handling here.
             throw new IllegalStateException("Bad status from remote: " + clientResponse.statusCode());
         }
         return clientResponse;
+    }
+
+    private record MembersPage(Map<String, Object> body, String next) {}
+
+    private Mono<MembersPage> loadPage(WebClient client, String url) {
+        return client.get().uri(url).exchangeToMono(response -> {
+            throwNonSuccess(response);
+            String next = response.headers().asHttpHeaders().getValuesAsList("Link").stream()
+                    .map(linksParser::parseLink)
+                    .filter(Objects::nonNull)
+                    .filter(link -> NEXT.equals(link.getRelation()))
+                    .map(link -> link.getUrl())
+                    .findFirst().orElse(null);
+            return response.bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                    .map(body -> new MembersPage(body, next));
+        });
     }
 
     public OAuth2AccessToken getToken(ClientRegistration clientRegistration) {
@@ -104,22 +119,9 @@ public class NRPSService {
                 .defaultHeader("Accept", "application/vnd.ims.lti-nrps.v2.membershipcontainer+json")
                 .defaultHeader("Authorization", "Bearer " + accessToken.getTokenValue())
                 .build();
-        Mono<Map<String, Object>> membersGet = webClient.get()
-                .uri(url)//Used one to test
-                .exchange()
-                .map(NRPSService::throwNonSuccess)
-                .expand(clientResponse -> {
-                    List<String> links = clientResponse.headers().asHttpHeaders().getValuesAsList("Link");
-                    return links.stream()
-                            .map(linksParser::parseLink)
-                            .filter(Objects::nonNull)
-                            .filter(link -> NEXT.equals(link.getRelation()))
-                            .findFirst()
-                            .map(link -> webClient.get().uri(link.getUrl()).exchange().map(NRPSService::throwNonSuccess))
-                            .orElse(Mono.empty());
-                })
-                .flatMap(clientResponse -> clientResponse.bodyToFlux(new ParameterizedTypeReference<Map<String, Object>>() {
-                }))
+        Mono<Map<String, Object>> membersGet = loadPage(webClient, url)
+                .expand(page -> page.next() == null ? Mono.empty() : loadPage(webClient, page.next()))
+                .map(MembersPage::body)
                 .reduce((accumulator, map) -> {
                     // These won't be "correct", as we are merbing multiple requests but are good enough.
                     accumulator.putIfAbsent("id", map.get("id"));

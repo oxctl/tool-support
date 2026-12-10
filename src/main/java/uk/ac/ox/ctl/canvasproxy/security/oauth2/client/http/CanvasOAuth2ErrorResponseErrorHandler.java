@@ -18,6 +18,7 @@ package uk.ac.ox.ctl.canvasproxy.security.oauth2.client.http;
 
 import com.nimbusds.oauth2.sdk.token.BearerTokenError;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.converter.HttpMessageConverter;
@@ -70,13 +71,13 @@ public class CanvasOAuth2ErrorResponseErrorHandler implements ResponseErrorHandl
 	}
 
 	@Override
-	public void handleError(ClientHttpResponse response) throws IOException {
+	public void handleError(URI url, HttpMethod method, ClientHttpResponse response) throws IOException {
 		if (HttpStatus.FOUND.value() == response.getStatusCode().value()) {
 			handleErrorCanvas(response);
 		}
 		if (HttpStatus.BAD_REQUEST.value() != response.getStatusCode().value() &&
 				HttpStatus.UNAUTHORIZED.value() != response.getStatusCode().value()) {
-			this.defaultErrorHandler.handleError(response);
+			this.defaultErrorHandler.handleError(url, method, response);
 		}
 		// See https://tools.ietf.org/html/rfc6750#section-3
 		// The body generally seems to have a better error.

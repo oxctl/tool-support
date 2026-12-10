@@ -83,7 +83,7 @@ public class LtiWebSecurity {
         lti.setSharedObject(ClientRegistrationRepository.class, clientRegistrationRepository);
         Lti13Configurer lti13Configurer = new CustomLti13Configurer(jwtService, clientRegistrationService);
         lti13Configurer.limitIpAddresses(limitIp);
-        lti.apply(lti13Configurer);
+        lti.with(lti13Configurer, withDefaults());
         // We need to allow the LTI launch to happen from anywhere.
         lti.cors(AbstractHttpConfigurer::disable);
         return lti.build();
