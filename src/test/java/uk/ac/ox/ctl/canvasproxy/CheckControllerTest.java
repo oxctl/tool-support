@@ -114,7 +114,7 @@ class CheckControllerTest {
                 );
         mvc.perform(post("/tokens/check").with(jwt))
                 .andExpect(status().is3xxRedirection());
-        verify(authorizedClientRepository).removeAuthorizedClient(eq("1"), any(), any(), any());
+        verify(authorizedClientRepository).removeAuthorizedClient(eq("test"), any(), any(), any());
     }
 
     @Test

@@ -48,11 +48,6 @@
 
     <dependencies>
         <dependency>
-            <groupId>uk.ac.ox.ctl</groupId>
-            <artifactId>canvas-spring-oauth2</artifactId>
-            <version>7.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-oauth2-client</artifactId>
         </dependency>

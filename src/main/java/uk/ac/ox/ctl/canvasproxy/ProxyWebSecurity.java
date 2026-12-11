@@ -22,7 +22,6 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import uk.ac.ox.ctl.canvasproxy.security.PersistableJwtAuthenticationConverter;
 import uk.ac.ox.ctl.canvasproxy.security.config.annotation.web.configurers.oauth2.client.OAuth2ClientConfigurer;
-import uk.ac.ox.ctl.oauth2.client.userinfo.CanvasUserService;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -40,12 +39,6 @@ public class ProxyWebSecurity {
     @Autowired
     @Qualifier("proxy")
     private JwtDecoder jwtDecoder;
-
-    @Bean
-    public CanvasUserService canvasUserService() {
-        return new CanvasUserService();
-    }
-
 
     @Bean
     @Order(11)
