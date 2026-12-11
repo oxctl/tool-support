@@ -11,6 +11,10 @@ This is a webapp that supports LTI tools in Canvas. It handles the LTI 1.3 launc
 
 If you just want to run the application and don't need to develop it then you can use the docker setup as outlined in [docs/deploy.md](docs/deploy.md).
 
+The application uses Spring Boot 4 and Java 21. Custom MySQL configuration should use
+`org.hibernate.dialect.MySQLDialect`; Hibernate 7 no longer provides `MySQL8Dialect`.
+The HTTP API retains Jackson 2 for compatibility with its existing JSON converters.
+
 ## Generating a key 
 
 When the service starts up if there isn't a keypair available for signing it generates one. This keypair isn't persisted, so it will be re-generated the next time the service starts. If you are using NRPS or Deep Linking then Canvas will use the keypair for verifying messages. The log message when a keypair is generated is:

@@ -2,8 +2,8 @@ package uk.ac.ox.ctl.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientProperties;
-import org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientPropertiesRegistrationAdapter;
+import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientProperties;
+import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientPropertiesMapper;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -52,7 +52,7 @@ public class ConfigurationImporter {
     public void init() {
         int lti = 0;
         int proxy = 0;
-        for (Map.Entry<String, ClientRegistration> entry : OAuth2ClientPropertiesRegistrationAdapter.getClientRegistrations(ltiProperties).entrySet()) {
+        for (Map.Entry<String, ClientRegistration> entry : new OAuth2ClientPropertiesMapper(ltiProperties).asClientRegistrations().entrySet()) {
             String key = entry.getKey();
             ClientRegistration registration = entry.getValue();
             if (toolRepository.findToolByLtiRegistrationId(key).isEmpty()) {
@@ -63,7 +63,7 @@ public class ConfigurationImporter {
                 lti++;
             }
         }
-        for (Map.Entry<String, ClientRegistration> entry : OAuth2ClientPropertiesRegistrationAdapter.getClientRegistrations(proxyProperties).entrySet()) {
+        for (Map.Entry<String, ClientRegistration> entry : new OAuth2ClientPropertiesMapper(proxyProperties).asClientRegistrations().entrySet()) {
             String key = entry.getKey();
             ClientRegistration registration = entry.getValue();
             if (toolRepository.findToolByProxyRegistrationId(key).isEmpty()) {

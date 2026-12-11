@@ -17,8 +17,8 @@ public class AuthorizationGrantTypeJsonConverter {
             if (AuthorizationGrantType.CLIENT_CREDENTIALS.getValue().equalsIgnoreCase(value)) {
                 return AuthorizationGrantType.CLIENT_CREDENTIALS;
             }
-            if (AuthorizationGrantType.PASSWORD.getValue().equalsIgnoreCase(value)) {
-                return AuthorizationGrantType.PASSWORD;
+            if ("password".equalsIgnoreCase(value)) {
+                return new AuthorizationGrantType("password");
             }
             return new AuthorizationGrantType(value);
         }

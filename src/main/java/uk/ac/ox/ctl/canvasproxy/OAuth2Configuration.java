@@ -10,14 +10,14 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
+import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
+import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import uk.ac.ox.ctl.canvasproxy.security.oauth2.client.endpoint.CanvasAuthorizationCodeTokenResponseClient;
 import uk.ac.ox.ctl.canvasproxy.security.oauth2.client.endpoint.OAuth2AccessTokenRefresher;
 import uk.ac.ox.ctl.canvasproxy.security.oauth2.client.http.CanvasOAuth2ErrorResponseErrorHandler;
-import uk.ac.ox.ctl.oauth2.client.endpoint.CanvasOAuth2AuthorizationCodeGrantRequestEntityConverter;
-import uk.ac.ox.ctl.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
 
 import java.util.Arrays;
 
@@ -26,21 +26,18 @@ public class OAuth2Configuration {
 
     @Bean
     public OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> accessTokenResponseClient() {
-        CanvasAuthorizationCodeTokenResponseClient client =
-                new CanvasAuthorizationCodeTokenResponseClient();
-        client.setRequestEntityConverter(
-                new CanvasOAuth2AuthorizationCodeGrantRequestEntityConverter());
-        RestTemplate restTemplate =
-                new RestTemplate(
-                        Arrays.asList(
-                                new FormHttpMessageConverter(),
-                                new OAuth2AccessTokenResponseHttpMessageConverter()));
-        // Switch to Apache HTTP Components;
         HttpClient requestFactory = HttpClientBuilder.create().disableContentCompression().build();
-        restTemplate.setRequestFactory(new HttpComponentsClientHttpRequestFactory(requestFactory));
-        restTemplate.setErrorHandler(new CanvasOAuth2ErrorResponseErrorHandler());
-        client.setRestOperations(restTemplate);
-        return client;
+        RestClient restClient = RestClient.builder()
+                .messageConverters(Arrays.asList(
+                        new FormHttpMessageConverter(),
+                        new OAuth2AccessTokenResponseHttpMessageConverter()))
+                .requestFactory(new HttpComponentsClientHttpRequestFactory(requestFactory))
+                .defaultStatusHandler(new CanvasOAuth2ErrorResponseErrorHandler())
+                .build();
+        RestClientAuthorizationCodeTokenResponseClient client = new RestClientAuthorizationCodeTokenResponseClient();
+        client.setRestClient(restClient);
+        client.setParametersCustomizer(parameters -> parameters.add("replace_tokens", "true"));
+        return new CanvasAuthorizationCodeTokenResponseClient(client);
     }
     
     @Bean

@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.ObjectPostProcessor;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,7 +22,6 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import uk.ac.ox.ctl.canvasproxy.security.PersistableJwtAuthenticationConverter;
 import uk.ac.ox.ctl.canvasproxy.security.config.annotation.web.configurers.oauth2.client.OAuth2ClientConfigurer;
-import uk.ac.ox.ctl.oauth2.client.userinfo.CanvasUserService;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -42,18 +41,12 @@ public class ProxyWebSecurity {
     private JwtDecoder jwtDecoder;
 
     @Bean
-    public CanvasUserService canvasUserService() {
-        return new CanvasUserService();
-    }
-
-
-    @Bean
     @Order(11)
     public SecurityFilterChain apiHttpSecurity(HttpSecurity http) throws Exception {
         http.setSharedObject(ClientRegistrationRepository.class, clientRegistrationRepository);
         OAuth2ClientConfigurer<HttpSecurity> configurer = new OAuth2ClientConfigurer<>();
         configurer.authorizationCodeGrant().accessTokenResponseClient(accessTokenResponseClient);
-        http.apply(configurer);
+        http.with(configurer, withDefaults());
         http.securityMatcher("/api/**")
                 .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(withDefaults())
