@@ -31,11 +31,4 @@ public class TestClientRegistrationConfig {
         return new TestClientRegistrationService(repository.iterator());
     }
 
-    /**
-     * This is needed so that we know if we should be signing LTI tokens.
-     */
-    @MockitoBean
-    private ToolRepository toolRepository;
-
-
 }
