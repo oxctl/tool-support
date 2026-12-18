@@ -1,11 +1,13 @@
 package uk.ac.ox.ctl.ltiauth.controller;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
@@ -34,19 +36,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = TokenController.class, excludeFilters = @ComponentScan.Filter(type = FilterType.REGEX, pattern = "uk\\.ac\\.ox\\.ctl\\.canvasproxy\\..*"))
 @Import(LtiWebSecurity.class)
+@ExtendWith(MockitoExtension.class)
 class TokenControllerTest {
 
     OidcIdToken idToken = new OidcIdToken("value", Instant.now(), Instant.now().plus(Duration.ofMinutes(10)), Collections.singletonMap("sub", "1234"));
     @Autowired
     private MockMvc mvc;
-    @MockBean
+    @MockitoBean
     @Qualifier("lti")
     private ClientRegistrationRepository clientRegistrationRepository;
-    @MockBean
+    @MockitoBean
     private ClientRegistrationService clientRegistrationService;
-    @MockBean
+    @MockitoBean
     private JWTService jwtService;
-    @MockBean
+    @MockitoBean
     @Qualifier("lti")
     private JwtDecoder jwtDecoder;
     @Mock
@@ -123,7 +126,6 @@ class TokenControllerTest {
         custom.put("allowed_roles", "Admin");
         when(jwtService.retrieve("1234")).thenReturn(token);
         when(token.getPrincipal()).thenReturn(user);
-        when(user.getIdToken()).thenReturn(idToken);
         when(user.getClaims())
                 .thenReturn(Collections.singletonMap("https://purl.imsglobal.org/spec/lti/claim/custom", custom));
 
@@ -139,7 +141,6 @@ class TokenControllerTest {
 
         when(jwtService.retrieve("1234")).thenReturn(token);
         when(token.getPrincipal()).thenReturn(user);
-        when(user.getIdToken()).thenReturn(idToken);
         when(user.getClaims())
                 .thenReturn(Collections.singletonMap("https://purl.imsglobal.org/spec/lti/claim/custom", custom));
 

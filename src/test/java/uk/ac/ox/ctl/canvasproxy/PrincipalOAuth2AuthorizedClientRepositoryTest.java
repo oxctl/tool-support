@@ -7,13 +7,13 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientProperties;
-import org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientPropertiesRegistrationAdapter;
+import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientProperties;
+import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientPropertiesMapper;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.security.authentication.TestingAuthenticationToken;
@@ -59,7 +59,7 @@ class PrincipalOAuth2AuthorizedClientRepositoryTest {
     @Autowired
     private OAuth2AccessTokenRefresher accessTokenRefresher;
 
-    @MockBean
+    @MockitoBean
     private OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> accessTokenClient;
 
     private PrincipalOAuth2AuthorizedClientRepository clientRepository;
@@ -77,7 +77,7 @@ class PrincipalOAuth2AuthorizedClientRepositoryTest {
         @Bean
         InMemoryClientRegistrationRepository clientRegistrationRepository(OAuth2ClientProperties properties) {
             List<ClientRegistration> registrations = new ArrayList<>(
-                    OAuth2ClientPropertiesRegistrationAdapter.getClientRegistrations(properties).values());
+                    new OAuth2ClientPropertiesMapper(properties).asClientRegistrations().values());
             return new InMemoryClientRegistrationRepository(registrations);
         }
 

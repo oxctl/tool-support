@@ -1,8 +1,8 @@
 package uk.ac.ox.ctl.canvasproxy;
 
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientProperties;
-import org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientPropertiesRegistrationAdapter;
+import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientProperties;
+import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientPropertiesMapper;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -20,7 +20,7 @@ public class TestClientRegistrationConfig {
     @Qualifier("proxy")
     public InMemoryClientRegistrationRepository inMemoryClientRegistrationRepository(OAuth2ClientProperties properties) {
         List<ClientRegistration> registrations = new ArrayList<>(
-                OAuth2ClientPropertiesRegistrationAdapter.getClientRegistrations(properties).values());
+                new OAuth2ClientPropertiesMapper(properties).asClientRegistrations().values());
         return new InMemoryClientRegistrationRepository(registrations);
     }
 }

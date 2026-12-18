@@ -3,7 +3,6 @@ package uk.ac.ox.ctl.canvasproxy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.AbstractOAuth2TokenAuthenticationToken;
-import uk.ac.ox.ctl.oauth2.client.web.method.annotation.PrincipalClientIdResolver;
 
 import java.util.Iterator;
 import java.util.List;
@@ -14,7 +13,7 @@ import java.util.stream.Collectors;
 /**
  * This takes a JWT authentication token and attempts to find which client ID we should try and get a token for.
  */
-public class ToolPrincipalClientIdResolver implements PrincipalClientIdResolver {
+public class ToolPrincipalClientIdResolver {
 
     private final AudienceConfigResolver resolver;
 
@@ -22,7 +21,6 @@ public class ToolPrincipalClientIdResolver implements PrincipalClientIdResolver 
         this.resolver = resolver;
     }
 
-    @Override
     public String findClientId(Authentication authentication) {
         if (authentication instanceof AbstractOAuth2TokenAuthenticationToken) {
             AbstractOAuth2TokenAuthenticationToken<Jwt> jwt = (AbstractOAuth2TokenAuthenticationToken<Jwt>) authentication;
