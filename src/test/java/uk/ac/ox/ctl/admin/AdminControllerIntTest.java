@@ -1,18 +1,21 @@
 package uk.ac.ox.ctl.admin;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.test.context.TestPropertySource;
@@ -35,8 +38,10 @@ public class AdminControllerIntTest {
     @TestConfiguration
     static class Configuration {
         @Bean
-        public TestRestTemplate testRestTemplate() {
-            return new TestRestTemplate("user", "pass1234");
+        public TestRestTemplate testRestTemplate(ObjectMapper objectMapper) {
+            RestTemplateBuilder builder = new RestTemplateBuilder()
+                    .messageConverters(new MappingJackson2HttpMessageConverter(objectMapper));
+            return new TestRestTemplate(builder, "user", "pass1234");
         }
     }
 

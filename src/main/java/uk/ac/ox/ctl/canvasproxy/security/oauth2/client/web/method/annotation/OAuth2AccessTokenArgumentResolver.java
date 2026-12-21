@@ -23,7 +23,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.ClientAuthorizationRequiredException;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.endpoint.DefaultClientCredentialsTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.RestClientClientCredentialsTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2ClientCredentialsGrantRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -38,7 +38,7 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 import uk.ac.ox.ctl.canvasproxy.security.oauth2.client.endpoint.RefreshOAuth2AuthorizedClient;
 import uk.ac.ox.ctl.canvasproxy.security.oauth2.client.annotation.RegisteredOAuth2AccessToken;
-import uk.ac.ox.ctl.oauth2.client.web.method.annotation.PrincipalClientIdResolver;
+import uk.ac.ox.ctl.canvasproxy.ToolPrincipalClientIdResolver;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -74,9 +74,9 @@ public final class OAuth2AccessTokenArgumentResolver implements HandlerMethodArg
 
     private final ClientRegistrationRepository clientRegistrationRepository;
     private final RefreshOAuth2AuthorizedClient authorizedClientRepository;
-    private PrincipalClientIdResolver principalClientIdResolver;
+    private ToolPrincipalClientIdResolver principalClientIdResolver;
     private OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest>
-            clientCredentialsTokenResponseClient = new DefaultClientCredentialsTokenResponseClient();
+            clientCredentialsTokenResponseClient = new RestClientClientCredentialsTokenResponseClient();
 
     /**
      * Constructs an {@code OAuth2AuthorizedClientArgumentResolver} using the provided parameters.
@@ -204,7 +204,7 @@ public final class OAuth2AccessTokenArgumentResolver implements HandlerMethodArg
      * @param principalClientIdResolver the principal to client ID mapper that should be used when a client ID isn't
      *                                  specified in the annotation.
      */
-    public void setPrincipalClientIdResolver(PrincipalClientIdResolver principalClientIdResolver) {
+    public void setPrincipalClientIdResolver(ToolPrincipalClientIdResolver principalClientIdResolver) {
         this.principalClientIdResolver = principalClientIdResolver;
     }
 }

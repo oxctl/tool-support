@@ -25,7 +25,6 @@ import uk.ac.ox.ctl.Issuer;
 import uk.ac.ox.ctl.IssuerConfiguration;
 import uk.ac.ox.ctl.canvasproxy.MultiAudienceConfigResolver;
 import uk.ac.ox.ctl.canvasproxy.ToolPrincipalClientIdResolver;
-import uk.ac.ox.ctl.oauth2.client.web.method.annotation.PrincipalClientIdResolver;
 import uk.ac.ox.ctl.repository.ToolRepository;
 
 import javax.crypto.spec.SecretKeySpec;
@@ -108,7 +107,7 @@ public class ProxyJwtConfig {
     }
 
     @Bean
-    PrincipalClientIdResolver principalClientIdResolver(MultiAudienceConfigResolver multiAudienceConfigResolver) {
+    ToolPrincipalClientIdResolver principalClientIdResolver(MultiAudienceConfigResolver multiAudienceConfigResolver) {
         return new ToolPrincipalClientIdResolver(multiAudienceConfigResolver);
     }
 

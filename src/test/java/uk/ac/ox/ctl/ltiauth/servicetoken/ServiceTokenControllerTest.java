@@ -12,8 +12,8 @@ import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -50,13 +50,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 )
 class ServiceTokenControllerTest {
 
-    @MockBean
+    @MockitoBean
     private ClientRegistrationService clientRegistrationService;
 
-    @MockBean
+    @MockitoBean
     private TokenRetriever tokenRetriever;
 
-    @MockBean
+    @MockitoBean
     private MultiAudienceConfigResolver multiAudienceConfigResolver;
 
     @Autowired
